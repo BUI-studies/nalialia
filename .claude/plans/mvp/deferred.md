@@ -1,0 +1,42 @@
+# Deferred: nalialia v1, desktop meeting transcriber
+
+Everything put off from this task, grouped by the stage where it should be picked up. This file is the only place deferred items are written; `prompt.md` and `status.md` point here.
+
+Rules for whoever writes here (plan-prompt, plan mode, or a development agent):
+- Name each stage by its theme, for example "Payments go-live" or "Admin polish", never by a number. Put a new item into the stage it fits; if none fits, add a new named stage.
+- One entry per item, in the format below. Do not delete entries; mark them resolved.
+- Order stages by when they should run, earliest first, and say in one line under each heading why the items belong together.
+
+## Phones and web reach
+Getting nalialia onto iOS and Android (and browsers) after the desktop app works, reusing its core.
+
+### PWA for phones
+- Type: task
+- Deferred by: Q&A, on 2026-12-10
+- Reason: the user chose desktop first. On iOS (no paid account) the only free route is a PWA. Phones can do mic and file import only, because no phone OS lets an app capture other apps' call audio.
+- Blocks: nothing in v1
+- Status: open
+
+### Alternative host-app routes (Obsidian plugin, browser extension, Android APK)
+- Type: question
+- Deferred by: Q&A, on 2026-12-10
+- Reason: research showed an Obsidian plugin reaches all 5 platforms through one install, and a browser extension gives one-click tab capture for browser meetings. The user wants "creative" reach without shipping signed apps; revisit once desktop v1 ships.
+- Blocks: nothing in v1
+- Status: open
+
+## Distribution polish
+Smoothing installation once v1 has public releases.
+
+### Windows signing through SignPath
+- Type: task
+- Deferred by: plan mode, on 2026-12-10
+- Reason: SignPath Foundation requires an already-released, maintained project with reputation; first Windows builds ship unsigned.
+- Blocks: Smart App Control-friendly Windows installs
+- Status: open
+
+### Homebrew distribution
+- Type: question
+- Deferred by: plan mode, on 2026-12-10
+- Reason: Homebrew disables casks that fail Gatekeeper (non-notarized) from September 2026; a self-hosted tap is the only route and is unverified.
+- Blocks: nothing
+- Status: open
