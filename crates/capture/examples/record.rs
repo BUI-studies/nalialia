@@ -39,15 +39,29 @@ fn write_wav(path: &str, rate: u32, samples: &[f32]) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn report(name: &str, capture: &dyn Capture, samples: &Samples, path: &str) -> anyhow::Result<()> {
+fn report(
+    name: &str,
+    capture: &dyn Capture,
+    samples: &Samples,
+    path: &str,
+    wall_seconds: f32,
+) -> anyhow::Result<()> {
     let data = samples.lock().unwrap();
     let rate = capture.sample_rate();
     write_wav(path, rate, &data)?;
+    let seconds = data.len() as f32 / rate as f32;
     println!(
-        "{name:<7} {:>6.1}s at {rate} Hz, level (RMS) {:.4} -> {path}",
-        data.len() as f32 / rate as f32,
+        "{name:<7} {seconds:>6.1}s at {rate} Hz, level (RMS) {:.4} -> {path}",
         rms(&data)
     );
+    // A wrong sample rate shows up as a duration that doesn't match the clock.
+    if (seconds - wall_seconds).abs() > wall_seconds * 0.1 {
+        println!(
+            "  WARNING: {name} captured {seconds:.1}s in {wall_seconds:.1}s of real time; \
+             the real rate is about {:.0} Hz",
+            data.len() as f32 / wall_seconds
+        );
+    }
     Ok(())
 }
 
@@ -69,8 +83,9 @@ fn main() -> anyhow::Result<()> {
         std::thread::sleep(Duration::from_millis(250));
     }
 
-    report("mic", mic.as_ref(), &mic_samples, "mic.wav")?;
-    report("system", system.as_ref(), &sys_samples, "system.wav")?;
+    let wall = start.elapsed().as_secs_f32();
+    report("mic", mic.as_ref(), &mic_samples, "mic.wav", wall)?;
+    report("system", system.as_ref(), &sys_samples, "system.wav", wall)?;
     if rms(&sys_samples.lock().unwrap()) == 0.0 {
         println!(
             "System track is silent: check System Settings -> Privacy & Security -> Screen & System Audio Recording."

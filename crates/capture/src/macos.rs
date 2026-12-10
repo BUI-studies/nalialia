@@ -29,9 +29,10 @@ use objc2_core_audio::{
     kAudioAggregateDeviceMainSubDeviceKey, kAudioAggregateDeviceNameKey,
     kAudioAggregateDeviceSubDeviceListKey, kAudioAggregateDeviceTapAutoStartKey,
     kAudioAggregateDeviceTapListKey, kAudioAggregateDeviceUIDKey, kAudioDevicePropertyDeviceUID,
-    kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyElementMain,
-    kAudioObjectPropertyScopeGlobal, kAudioObjectSystemObject, kAudioSubDeviceUIDKey,
-    kAudioSubTapDriftCompensationKey, kAudioSubTapUIDKey, kAudioTapPropertyFormat,
+    kAudioDevicePropertyNominalSampleRate, kAudioHardwarePropertyDefaultOutputDevice,
+    kAudioObjectPropertyElementMain, kAudioObjectPropertyScopeGlobal, kAudioObjectSystemObject,
+    kAudioSubDeviceUIDKey, kAudioSubTapDriftCompensationKey, kAudioSubTapUIDKey,
+    kAudioTapPropertyFormat,
 };
 use objc2_core_audio_types::{AudioBuffer, AudioBufferList, AudioStreamBasicDescription};
 use objc2_core_foundation::CFDictionary;
@@ -208,11 +209,22 @@ unsafe fn start_tap(sink: Sink) -> Result<Box<dyn Capture>, CaptureError> {
             return Err(fail(e));
         }
 
+        // The tap is resampled to the aggregate device's clock, which follows
+        // the default output. That rate can differ from the tap format (e.g.
+        // 16 kHz while a Bluetooth headset is in call mode), so read it here.
+        let device_rate: f64 =
+            get_property(aggregate_id, kAudioDevicePropertyNominalSampleRate).unwrap_or(0.0);
+        let sample_rate = if device_rate > 0.0 {
+            device_rate
+        } else {
+            format.mSampleRate
+        };
+
         Ok(Box::new(TapCapture {
             tap_id,
             aggregate_id,
             proc_id,
-            sample_rate: format.mSampleRate.round() as u32,
+            sample_rate: sample_rate.round() as u32,
             _block: block,
             _queue: queue,
         }))
