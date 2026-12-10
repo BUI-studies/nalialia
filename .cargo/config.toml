@@ -7,3 +7,11 @@ rustflags = ["-C", "target-feature=+crt-static"]
 
 [target.aarch64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Newer CMake picks the runtime through CMAKE_MSVC_RUNTIME_LIBRARY (defaulting
+# to /MD) and ignores the /MT flag Rust passes, so hand whisper.cpp's CMake
+# build a toolchain file that selects /MT. The `cmake` crate reads this
+# target-specific variable, so other platforms are unaffected.
+[env]
+CMAKE_TOOLCHAIN_FILE_x86_64_pc_windows_msvc = { value = "cmake/msvc-static-crt.cmake", relative = true }
+CMAKE_TOOLCHAIN_FILE_aarch64_pc_windows_msvc = { value = "cmake/msvc-static-crt.cmake", relative = true }
