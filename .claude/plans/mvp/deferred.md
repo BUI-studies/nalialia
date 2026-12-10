@@ -7,6 +7,16 @@ Rules for whoever writes here (plan-prompt, plan mode, or a development agent):
 - One entry per item, in the format below. Do not delete entries; mark them resolved.
 - Order stages by when they should run, earliest first, and say in one line under each heading why the items belong together.
 
+## Repository settings
+Admin-only GitHub settings that need the org owner; nothing in the code depends on them.
+
+### Branch protection and merge types
+- Type: task
+- Deferred by: main session, on 2026-12-10
+- Reason: the account has Write, not Admin, on BUI-studies/nalialia, so the API refuses repo settings.
+- Blocks: enforcing squash into `dev` and merge commits into `main`
+- Status: resolved (owner set rulesets on main and dev on 2026-12-10: deletion, non-fast-forward, pull request)
+
 ## Phones and web reach
 Getting nalialia onto iOS and Android (and browsers) after the desktop app works, reusing its core.
 
