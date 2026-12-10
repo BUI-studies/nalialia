@@ -1,0 +1,9 @@
+# Windows: link the C runtime statically (/MT) everywhere.
+# The prebuilt sherpa-onnx libraries use /MT, while whisper.cpp would default
+# to /MD; mixing them fails at link time (LNK2038 RuntimeLibrary mismatch).
+# Static CRT also means users don't need the Visual C++ Redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
