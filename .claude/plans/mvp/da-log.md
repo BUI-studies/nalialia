@@ -42,6 +42,7 @@ Task: nalialia v1, a local-first desktop meeting transcriber.
 - Pushback: sherpa-onnx as a single runtime (VAD, STT with Parakeet-v3, diarization) with ready WASM; likely lower Ukrainian WER.
 - Verdict: worth considering (user wants real data)
 - Result: step 3 benchmarks both on FLEURS and writes `docs/engine-comparison.md`; the user picks the engine from the table.
+- Final (2026-12-10): after the benchmark the user chose whisper.cpp. Tiers: small q5_1 (English only or weak hardware, never with Ukrainian), large-v3-turbo q5_0 (recommended), large-v3 q5_0 (most accurate).
 
 ### Delete local model when a cloud key is connected
 - Source: plan mode
