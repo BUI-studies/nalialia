@@ -37,6 +37,13 @@ Getting nalialia onto iOS and Android (and browsers) after the desktop app works
 ## Distribution polish
 Smoothing installation once v1 has public releases.
 
+### Windows hand test of live capture
+- Type: task
+- Deferred by: main session, on 2026-12-10
+- Reason: no Windows machine available during the stream; the user decided to treat Windows capture (WASAPI loopback) as working. It compiles and CI builds `record.exe`.
+- Blocks: the first public release (must pass before tagging v1)
+- Status: open
+
 ### Windows signing through SignPath
 - Type: task
 - Deferred by: plan mode, on 2026-12-10
