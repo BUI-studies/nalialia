@@ -35,6 +35,11 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Bump when native build settings change (e.g. the Windows /MT switch in
+          # .cargo/config.toml): C/C++ build scripts don't rerun on those, so a
+          # stale cache would keep the old objects.
+          prefix-key: v1-static-crt
       - name: Linux audio headers
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpulse-dev
