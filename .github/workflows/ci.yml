@@ -36,13 +36,25 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          # Bump when native build settings change (e.g. the Windows /MT switch in
-          # .cargo/config.toml): C/C++ build scripts don't rerun on those, so a
-          # stale cache would keep the old objects.
-          prefix-key: v1-static-crt
+          # Bump when native build settings change: C/C++ build scripts don't
+          # always rerun on those, so a stale cache could keep old objects.
+          prefix-key: v2-sherpa-shared
       - name: Linux audio headers
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpulse-dev
+      - name: Guard - sherpa-onnx must be linked as DLLs on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          # Static sherpa-onnx (/MT) can't be linked with whisper.cpp (/MD).
+          # Every crate that uses sherpa-onnx needs the cfg(windows) "shared"
+          # dependency block; see crates/stt/Cargo.toml.
+          features=$(cargo tree --workspace -e features -i sherpa-onnx-sys --target x86_64-pc-windows-msvc)
+          echo "$features"
+          if echo "$features" | grep -q 'feature "static"'; then
+            echo "::error::sherpa-onnx 'static' feature is enabled on Windows. Use features = [\"shared\"] under [target.'cfg(windows)'.dependencies]."
+            exit 1
+          fi
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --all --check
