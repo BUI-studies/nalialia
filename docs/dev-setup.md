@@ -36,9 +36,14 @@ cargo test --workspace
 ## Release signing key (macOS): keep it safe
 
 - The release identity is **"nalialia Code Signing"**, SHA-1 `FD6F1A7FB4814B6BF34BDC9A9CD3DEA88D4E5541`, valid until 2036.
-- It was created in `~/.nalialia-signing/` of the account that started the project:
-  - `nalialia-signing.p12` with its password in `p12-password.txt`;
-  - `signing.keychain-db` with its password in `keychain-password.txt`.
+- The working copy is in `/Users/Shared/nalialia-signing/`. It is readable only by the account that created it
+  (`chmod 700`, files `600`). Don't open it up to other users.
+- **Handoff: through a password manager.** Store two items:
+  - `nalialia-signing.p12`;
+  - its password from `p12-password.txt`.
+
+  Other accounts and CI take the key from there.
+  `signing.keychain-db` is a local convenience that can be rebuilt from the `.p12`.
 - **It is not in the repo and must never be.** Store the `.p12` and its password in a password manager.
 - CI will get them as GitHub secrets.
 - Losing it means every user has to grant the macOS microphone and system-audio permissions again after the next update.
