@@ -1,9 +1,9 @@
 //! Spike: record the microphone and the system audio into two WAV files.
 //!
-//!     cargo run -p nalialia-capture --example record -- 15
+//!     cargo run -p nalialia-capture --example record -- 15 [output-dir]
 //!
 //! Records for N seconds (default 10) into `mic.wav` and `system.wav` in the
-//! current directory, then prints each track's level. A system track at
+//! output directory (default: current directory), then prints each track's level. A system track at
 //! exactly 0.0 usually means the OS permission was denied.
 
 use std::sync::{Arc, Mutex};
@@ -84,8 +84,23 @@ fn main() -> anyhow::Result<()> {
     }
 
     let wall = start.elapsed().as_secs_f32();
-    report("mic", mic.as_ref(), &mic_samples, "mic.wav", wall)?;
-    report("system", system.as_ref(), &sys_samples, "system.wav", wall)?;
+    let out_dir = std::path::PathBuf::from(std::env::args().nth(2).unwrap_or_else(|| ".".into()));
+    let mic_path = out_dir.join("mic.wav");
+    let sys_path = out_dir.join("system.wav");
+    report(
+        "mic",
+        mic.as_ref(),
+        &mic_samples,
+        &mic_path.to_string_lossy(),
+        wall,
+    )?;
+    report(
+        "system",
+        system.as_ref(),
+        &sys_samples,
+        &sys_path.to_string_lossy(),
+        wall,
+    )?;
     if rms(&sys_samples.lock().unwrap()) == 0.0 {
         println!(
             "System track is silent: check System Settings -> Privacy & Security -> Screen & System Audio Recording."

@@ -9,7 +9,7 @@ Mirror of Claude Code's task list for this work. Update a row whenever a task ch
 | # | Task | State | Owner | Notes |
 |---|---|---|---|---|
 | 1 | Bootstrap repo (main/dev, LICENSE, README, configs) | done | main session | pushed; branch protection parked, see deferred.md |
-| 2 | Spike: audio capture + macOS self-signing | pending | | go/no-go |
+| 2 | Spike: audio capture + macOS self-signing | in progress | main session | macOS go (docs/spikes/capture-and-signing.md); Windows hand test pending |
 | 3 | Spike: STT + engine comparison table | pending | | user picks engine |
 | 4 | Diarization (live + re-clustering) | pending | | |
 | 5 | Storage (SQLite, FTS, crash recovery) | pending | | |
@@ -18,6 +18,7 @@ Mirror of Claude Code's task list for this work. Update a row whenever a task ch
 | 8 | Updater | pending | | |
 | 9 | CI/CD + release | pending | | |
 | 10 | Docs (Open Anyway, signing policy) | pending | | |
+| 11 | Capture: survive device/sample-rate changes mid-session | pending | | found in spike test 4 |
 
 States: pending, in progress, done, parked.
 
