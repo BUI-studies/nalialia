@@ -1,0 +1,27 @@
+/* Colours from the logo: black, lipstick red, cream, highlight yellow. */
+:root {
+  --bg: #fbf7ef;
+  --bg-raised: #ffffff;
+  --fg: #141414;
+  --muted: #6f6a62;
+  --accent: #e0262e;
+  --highlight: #f5c400;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0f;
+    --bg-raised: #1c1c1c;
+    --fg: #f3ede2;
+    --muted: #a39c90;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
