@@ -71,7 +71,9 @@ pub trait Transcriber {
 
 /// Threads for CPU work: all cores, at least one.
 pub(crate) fn threads() -> usize {
-    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4)
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
 }
 
 #[cfg(test)]

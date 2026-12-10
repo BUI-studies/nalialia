@@ -64,7 +64,11 @@ impl Transcriber for SherpaParakeet {
             .ok_or_else(|| SttError::Transcribe("no result".into()))?;
         Ok(Transcript {
             text: result.text.trim().to_string(),
-            lang: Lang::from_code(result.lang.trim_matches(|c| c == '<' || c == '>' || c == '|')),
+            lang: Lang::from_code(
+                result
+                    .lang
+                    .trim_matches(|c| c == '<' || c == '>' || c == '|'),
+            ),
         })
     }
 }

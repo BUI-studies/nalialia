@@ -27,7 +27,9 @@ impl WhisperLocal {
         whisper_rs::install_logging_hooks();
         let ctx = WhisperContext::new_with_params(model, WhisperContextParameters::default())
             .map_err(|e| SttError::Load(format!("{}: {e}", model.display())))?;
-        let state = ctx.create_state().map_err(|e| SttError::Load(e.to_string()))?;
+        let state = ctx
+            .create_state()
+            .map_err(|e| SttError::Load(e.to_string()))?;
         let stem = model
             .file_stem()
             .map(|s| s.to_string_lossy().trim_start_matches("ggml-").to_string())

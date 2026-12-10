@@ -160,7 +160,10 @@ fn main() -> anyhow::Result<()> {
                 .push(json!({ "ref": clip.reference, "hyp": out.text }));
         }
         eprint!("\r  clip {}/{}", i + 1, clips.len());
-        progress(&root, &format!("{}: clip {}/{}", engine.name(), i + 1, clips.len()));
+        progress(
+            &root,
+            &format!("{}: clip {}/{}", engine.name(), i + 1, clips.len()),
+        );
     }
     eprintln!();
 

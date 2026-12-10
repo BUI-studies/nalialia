@@ -65,7 +65,10 @@ mod tests {
 
     #[test]
     fn ukrainian_apostrophes_are_unified_and_kept_inside_words() {
-        assert_eq!(normalize("М’ясо і м'ясо, 'цитата'", Lang::Uk), "м'ясо і м'ясо цитата");
+        assert_eq!(
+            normalize("М’ясо і м'ясо, 'цитата'", Lang::Uk),
+            "м'ясо і м'ясо цитата"
+        );
     }
 
     #[test]
