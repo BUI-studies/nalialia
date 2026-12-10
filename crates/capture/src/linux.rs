@@ -69,8 +69,9 @@ pub fn start(mut sink: Sink) -> Result<Box<dyn Capture>, CaptureError> {
                     eprintln!("nalialia-capture: PulseAudio read failed: {e}");
                     break;
                 }
-                for (s, b) in samples.iter_mut().zip(bytes.chunks_exact(4)) {
-                    *s = f32::from_ne_bytes([b[0], b[1], b[2], b[3]]);
+                let (frames, _) = bytes.as_chunks::<4>();
+                for (s, b) in samples.iter_mut().zip(frames) {
+                    *s = f32::from_ne_bytes(*b);
                 }
                 sink(&samples);
             }
