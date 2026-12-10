@@ -86,6 +86,20 @@ fn peak_rss_mb() -> f64 {
     bytes / 1_048_576.0
 }
 
+/// One line per clip in target/bench/progress.log, so a long run can be
+/// followed with `tail -f target/bench/progress.log`.
+fn progress(root: &Path, line: &str) {
+    let dir = root.join("target/bench");
+    let _ = fs::create_dir_all(&dir);
+    if let Ok(mut f) = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("progress.log"))
+    {
+        let _ = writeln!(f, "{line}");
+    }
+}
+
 fn wer_pct(edits: usize, words: usize) -> f64 {
     if words == 0 {
         0.0
@@ -110,6 +124,7 @@ fn main() -> anyhow::Result<()> {
     };
     let load_s = load_start.elapsed().as_secs_f64();
     eprintln!("{} loaded in {load_s:.1}s", engine.name());
+    progress(&root, &format!("{} loaded in {load_s:.1}s", engine.name()));
 
     let manifest = fs::read_to_string(root.join("testdata/manifest.jsonl"))
         .context("run scripts/fetch_testdata.py first")?;
@@ -145,6 +160,7 @@ fn main() -> anyhow::Result<()> {
                 .push(json!({ "ref": clip.reference, "hyp": out.text }));
         }
         eprint!("\r  clip {}/{}", i + 1, clips.len());
+        progress(&root, &format!("{}: clip {}/{}", engine.name(), i + 1, clips.len()));
     }
     eprintln!();
 
@@ -216,6 +232,7 @@ fn main() -> anyhow::Result<()> {
         .append(true)
         .open(out_dir.join("results.jsonl"))?;
     writeln!(f, "{result}")?;
+    progress(&root, &format!("{}: done", engine.name()));
     println!(
         "{}: WER uk {} / ru {} / en {} | mixed {} (whole {}) | RTF {} | {} MB RAM",
         result["engine"],
