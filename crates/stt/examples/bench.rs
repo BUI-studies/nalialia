@@ -74,6 +74,7 @@ fn size_on_disk(path: &Path) -> u64 {
     }
 }
 
+#[cfg(unix)]
 fn peak_rss_mb() -> f64 {
     let mut usage: libc::rusage = unsafe { std::mem::zeroed() };
     unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut usage) };
@@ -84,6 +85,12 @@ fn peak_rss_mb() -> f64 {
         usage.ru_maxrss as f64 * 1024.0
     };
     bytes / 1_048_576.0
+}
+
+/// Not measured on Windows; the benchmark is run on macOS and Linux.
+#[cfg(not(unix))]
+fn peak_rss_mb() -> f64 {
+    0.0
 }
 
 /// One line per clip in target/bench/progress.log, so a long run can be
