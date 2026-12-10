@@ -1,0 +1,32 @@
+[package]
+name = "nalialia-stt"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.21"
+whisper-rs = "0.16"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16", features = ["metal"] }
+
+[dev-dependencies]
+anyhow = "1.0.105"
+hound = "3.5"
+serde_json = "1.0.157"
+
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2.191"
+
+# sherpa-onnx links statically on macOS/Linux. On Windows its static libraries
+# use the static C runtime (/MT) while whisper.cpp uses /MD, and the two can't
+# be linked into one binary (LNK2038). Linking sherpa-onnx as DLLs avoids the
+# clash; CI fails if anything turns the static build back on for Windows.
+[target.'cfg(not(windows))'.dependencies]
+sherpa-onnx = "2.0"
+
+[target.'cfg(windows)'.dependencies]
+sherpa-onnx = { version = "2.0", default-features = false, features = ["shared"] }

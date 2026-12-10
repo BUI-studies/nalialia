@@ -1,14 +1,29 @@
 name: ci
 
+# Fast feedback on feature PRs, full coverage where it matters:
+# - PR into dev: Linux lint + tests, Windows build + tests. ~2-3 min warm.
+#   macOS is skipped here: every change is tested on a Mac before pushing,
+#   and GitHub's free macOS runners often queue for 5-10 minutes.
+# - Push to dev and PR into main: all three OSes, including macOS.
+# - Docs-only changes don't run the Rust jobs at all.
+
 on:
   pull_request:
     branches: [dev, main]
+    paths-ignore: ["**/*.md", "docs/**", ".claude/**", "*.png"]
   push:
     branches: [dev]
+    paths-ignore: ["**/*.md", "docs/**", ".claude/**", "*.png"]
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # No debug info in CI: faster compile and link, smaller caches.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
 
 jobs:
   # Feature branches are squash-merged into dev, so the PR title becomes the
@@ -23,34 +38,80 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  rust:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest, ubuntu-24.04]
-    runs-on: ${{ matrix.os }}
+  linux:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v3
+          # Only dev writes the cache; PRs restore it, so they start warm and
+          # don't spend time uploading.
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
       - name: Linux audio headers
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpulse-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libpulse-dev
       - name: Format
-        if: runner.os == 'Linux'
         run: cargo fmt --all --check
+      - name: Guard - sherpa-onnx must be linked as DLLs on Windows
+        run: |
+          # Static sherpa-onnx (/MT) can't be linked with whisper.cpp (/MD) on
+          # Windows (LNK2038). Every crate that uses sherpa-onnx needs the
+          # cfg(windows) "shared" dependency block; see crates/stt/Cargo.toml.
+          features=$(cargo tree --workspace -e features -i sherpa-onnx-sys --target x86_64-pc-windows-msvc)
+          echo "$features"
+          if echo "$features" | grep -q 'feature "static"'; then
+            echo "::error::sherpa-onnx 'static' is enabled for Windows. Use features = [\"shared\"] under [target.'cfg(windows)'.dependencies]."
+            exit 1
+          fi
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --workspace
-      - name: Build capture spike (Windows)
-        if: runner.os == 'Windows'
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v3
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
+      # Lint only the crate with Windows-specific code; the rest is linted on
+      # Linux. One build (tests) links everything, which is what catches
+      # Windows-only link errors.
+      - name: Clippy (Windows-specific code)
+        run: cargo clippy -p nalialia-capture --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build capture spike
+        if: github.event_name == 'push'
         run: cargo build --release -p nalialia-capture --example record
       - name: Upload record.exe
-        if: runner.os == 'Windows'
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: record-windows
           path: target/release/examples/record.exe
+
+  macos:
+    if: github.event_name == 'push' || github.base_ref == 'main'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: v3
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
