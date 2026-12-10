@@ -34,6 +34,23 @@ Getting nalialia onto iOS and Android (and browsers) after the desktop app works
 - Blocks: nothing in v1
 - Status: open
 
+## Transcript quality
+Accuracy work after v1 is usable end to end.
+
+### Splitting overlapping speech between speakers
+- Type: task
+- Deferred by: main session, on 2026-12-10
+- Reason: one speaker per moment can't score below 14.7% DER on AMI ES2004a. Fixing it needs overlap detection (pyannote segmentation), which was slow (about 6 min per 17-minute meeting) in step 4.
+- Blocks: nothing in v1
+- Status: open
+
+### Diarization check on Ukrainian and ruzzian speakers
+- Type: task
+- Deferred by: main session, on 2026-12-10
+- Reason: no freely licensed Ukrainian multi-speaker set with speaker labels was found; AMI is English. Verify on real recordings from the user.
+- Blocks: nothing in v1
+- Status: open
+
 ## Distribution polish
 Smoothing installation once v1 has public releases.
 

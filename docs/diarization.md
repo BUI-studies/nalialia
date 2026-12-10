@@ -54,7 +54,11 @@ What the numbers mean:
 Full sweep (two models, two window sizes, four thresholds): run the benchmark;
 `target/bench/diarization.md` holds the last output.
 
-## Recommendation (decisions are the owner's)
+## Decisions (2026-12-10)
+
+The owner chose CAM++, approved the quality gate below, and chose provisional grey "Speaker ?" labels for live voices with under ~10 s of speech.
+
+## Recommendation
 
 - **Embedding model: 3D-Speaker CAM++ (VoxCeleb).**
   Same accuracy as WeSpeaker, twice as fast, and Apache-2.0, so no attribution licence.

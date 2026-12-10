@@ -11,7 +11,7 @@ Mirror of Claude Code's task list for this work. Update a row whenever a task ch
 | 1 | Bootstrap repo (main/dev, LICENSE, README, configs) | done | main session | pushed; branch protection parked, see deferred.md |
 | 2 | Spike: audio capture + macOS self-signing | done | main session | macOS go (docs/spikes/capture-and-signing.md); Windows assumed working by user decision, hand test parked, see deferred.md |
 | 3 | Spike: STT + engine comparison table | pending | | user picks engine |
-| 4 | Diarization (live + re-clustering) | pending | | |
+| 4 | Diarization (live + re-clustering) | done | main session | CAM++, gate approved (docs/diarization.md); PR #3 |
 | 5 | Storage (SQLite, FTS, crash recovery) | pending | | |
 | 6 | UI | pending | | |
 | 7 | Cloud STT (Soniox, Deepgram) | pending | | |
